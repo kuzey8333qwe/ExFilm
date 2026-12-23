@@ -1,0 +1,6 @@
+# Depo olduğu gibi htdocs'a konduğunda yalnız sitenin dosyaları açılsın.
+Options -Indexes
+RedirectMatch 404 "/\.(git|ht)"
+<FilesMatch "\.(sql|md)$">
+    Require all denied
+</FilesMatch>

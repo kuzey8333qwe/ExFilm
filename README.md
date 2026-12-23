@@ -36,6 +36,7 @@ Veritabanı bilgileri XAMPP varsayılanıdır. Başka sunucuda `EXFILM_DB_HOST`,
 | Girişten sonra oturum kimliği değişmiyordu | `session_regenerate_id` |
 | Giriş ve kayıt sınırsız denenebiliyordu | Adres başına 15 dakikada 10 yanlış giriş, saatte 10 kayıt |
 | Beklenmeyen hata sunucu bilgisini gösteriyordu | Ayrıntı yalnız sunucu günlüğünde |
+| `sinema.sql` ve `.git` tarayıcıdan indirilebiliyordu | Apache'de `.htaccess` ile kapalı |
 
 Bilinen eksik: şifre sıfırlama yok.
 
