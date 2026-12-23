@@ -9,7 +9,6 @@ admin_zorunlu($conn);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Film Ekle - Beyaz Perde</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://db.onlinewebfonts.com/c/629ed6829f706958b9bdf4f6300dfca0?family=Sharp+Grotesk+SmBold+20+Regular" rel="stylesheet">
     <style>
         :root {
@@ -403,7 +402,7 @@ admin_zorunlu($conn);
                     </ul>
                 </nav>
                 <div class="search-container">
-                    <i class="fas fa-search search-icon"></i>
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
                     <form method="GET" action="film_ara.php">
                         <input type="text" name="query" placeholder="Film ara..." class="search-input" required>
                     </form>

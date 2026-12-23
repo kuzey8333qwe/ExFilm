@@ -13,7 +13,6 @@ $rol = rol_getir($conn);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EK-Ana Sayfa</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://db.onlinewebfonts.com/c/629ed6829f706958b9bdf4f6300dfca0?family=Sharp+Grotesk+SmBold+20+Regular" rel="stylesheet">
     <style>
         :root {
@@ -326,23 +325,7 @@ $rol = rol_getir($conn);
         .footer-section ul li a:hover {
             color: var(--primary-color);
         }
-        
-        .social-icons {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
-        
-        .social-icons a {
-            color: var(--light-text);
-            font-size: 20px;
-            transition: color 0.3s;
-        }
-        
-        .social-icons a:hover {
-            color: var(--primary-color);
-        }
-        
+                                
         .copyright {
             text-align: center;
             padding-top: 20px;
@@ -533,7 +516,7 @@ $rol = rol_getir($conn);
                     </ul>
                 </nav>
                 <div class="search-container">
-                    <i class="fas fa-search search-icon"></i>
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
                     <form method="GET" action="film_ara.php">
                         <input type="text" name="query" placeholder="Film ara..." class="search-input" required>
                     </form>
@@ -617,12 +600,6 @@ $rol = rol_getir($conn);
                 <div class="footer-section">
                     <h3>Hakkımızda</h3>
                     <p>EK, film tutkunları için en güncel ve kaliteli içerikleri sunar.</p>
-                    <div class="social-icons">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
-                    </div>
                 </div>
                 <div class="footer-section">
                     <h3>Bağlantılar</h3>
