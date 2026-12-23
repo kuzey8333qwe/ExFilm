@@ -19,7 +19,7 @@ Eski bir `sinema` veritabanınız varsa `sinema.sql` içindeki `denemeler` tablo
 
 Veritabanı bilgileri XAMPP varsayılanıdır. Başka sunucuda `EXFILM_DB_HOST`, `EXFILM_DB_PORT`, `EXFILM_DB_USER`, `EXFILM_DB_PASS` ve `EXFILM_DB_NAME` ortam değişkenleriyle verilir.
 
-Örnek filmlerin afiş ve video dosyaları depoda yoktur, bu yüzden afişleri boş görünür. Büyük video yüklemek için `php.ini` içindeki `upload_max_filesize` ve `post_max_size` değerlerini yükseltin.
+Örnek film açıklamaları bu proje için yazıldı. Örnek filmlerin afiş ve video dosyaları depoda yoktur, bu yüzden afişleri boş görünür. Büyük video yüklemek için `php.ini` içindeki `upload_max_filesize` ve `post_max_size` değerlerini yükseltin.
 
 ## Güvenlik
 
