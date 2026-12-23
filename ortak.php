@@ -163,5 +163,7 @@ function film_formu(): array
     $film['yil'] = filter_var(alan($_POST, 'yil'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1880, 'max_range' => 2100]]);
     if (in_array('', $film, true) || $film['yil'] === false) die("Lütfen tüm zorunlu alanları doğru doldurun.");
     if (mb_strlen($film['baslik']) > 255 || mb_strlen($film['yonetmen']) > 255 || mb_strlen($film['tur']) > 100) die("Alanlardan biri çok uzun.");
+    $film['imdb'] = alan($_POST, 'imdb'); // isteğe bağlı
+    if (mb_strlen($film['imdb']) > 10) die("IMDb puanı çok uzun.");
     return $film;
 }

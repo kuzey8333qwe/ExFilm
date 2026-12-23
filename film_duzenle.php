@@ -140,6 +140,9 @@ button:hover {
             <label for="tur">Film Türü:</label>
             <input type="text" id="tur" name="tur" value="<?php echo e($film['tur']); ?>" required>
 
+            <label for="imdb">IMDb Puanı (Opsiyonel):</label>
+            <input type="text" id="imdb" name="imdb" maxlength="10" value="<?php echo e($film['imdb']); ?>">
+
             <label for="afis">Afiş Yükle (Opsiyonel):</label>
             <input type="file" name="afis" accept="image/jpeg,image/png,image/webp">
         

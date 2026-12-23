@@ -19,8 +19,8 @@ if (!$eski) {
 $afis = dosya_yukle('afis', 'afisler', AFIS_TURLERI, 5) ?: $eski['afis'];
 $video = dosya_yukle('video', 'Uploads', VIDEO_TURLERI, 1600) ?: $eski['video_path'];
 
-$stmt = $conn->prepare("UPDATE filmler SET baslik = ?, yonetmen = ?, yil = ?, tur = ?, aciklama = ?, afis = ?, video_path = ? WHERE id = ?");
-$stmt->bind_param("ssissssi", $film['baslik'], $film['yonetmen'], $film['yil'], $film['tur'], $film['aciklama'], $afis, $video, $film_id);
+$stmt = $conn->prepare("UPDATE filmler SET baslik = ?, yonetmen = ?, yil = ?, tur = ?, aciklama = ?, imdb = ?, afis = ?, video_path = ? WHERE id = ?");
+$stmt->bind_param("ssisssssi", $film['baslik'], $film['yonetmen'], $film['yil'], $film['tur'], $film['aciklama'], $film['imdb'], $afis, $video, $film_id);
 $stmt->execute();
 $yeniDosyalar = []; // kayıt tamam, dosyalar kalıcı
 if ($afis !== $eski['afis']) dosya_temizle($conn, $eski['afis']);
