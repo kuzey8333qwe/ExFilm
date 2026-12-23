@@ -1,6 +1,43 @@
-# EK Film
-ÖNSÖZ
-Bu çalışmada, dijital içerik tüketiminin önemli bir parçası olan film izleme platformlarına yönelik geliştirilen bir film izleme sitesi projesi detaylı bir şekilde incelenmiştir. Proje, günümüz dijital dünyasında kullanıcıların kaliteli ve erişilebilir içeriklere ulaşmasını sağlamak, içerik yönetimini kolaylaştırmak ve kullanıcı deneyimini en üst düzeye çıkarmak amacıyla geliştirilmiştir.
-Film izleyicileri için özel olarak tasarlanan bu sistem, hem içerik sağlayıcıların (admin) hem de izleyicilerin ihtiyaçlarını karşılayacak şekilde yapılandırılmıştır. Site üzerinden kullanıcılar giriş yapabilir, filmleri izleyebilir, yorumlarda bulunabilir ve kategoriler üzerinden arama yapabilirken; yöneticiler (admin) yeni filmler ekleyebilir, mevcut içerikleri düzenleyebilir veya silebilir.
-Proje, kullanıcı odaklı bir arayüz ile sunularak, her seviyeden internet kullanıcısının platformu rahatlıkla kullanabilmesini hedeflemektedir. Film detaylarının düzenli bir şekilde sunulması ve kullanıcı yorumlarının etkili bir biçimde yönetilebilmesi sayesinde platform, kullanıcı memnuniyetini ön planda tutmaktadır.
-Geliştirme süreci boyunca, medya sektörünün dinamikleri ve kullanıcı alışkanlıkları dikkate alınarak, sistemin her modülü titizlikle planlanmıştır. Bu proje, çevrimiçi eğlence sektöründe dijital dönüşümün önemli bir parçası olarak kullanıcı dostu ve güvenilir bir çözüm sunmayı amaçlamaktadır.
+# ExFilm
+
+PHP ve MySQL ile yazılmış film sitesi. Ziyaretçi filmleri listeler, türe göre süzer, arar ve izler; yönetici film ekler, düzenler ve siler.
+
+## Kurulum (XAMPP)
+
+PHP 8.0 ya da üstü gerekir; `fileinfo` ve `mbstring` eklentileri açık olmalı.
+
+1. Depoyu `htdocs/ExFilm` klasörüne koyun, Apache ve MySQL'i başlatın.
+2. phpMyAdmin'de `sinema` adlı bir veritabanı açın ve `sinema.sql` dosyasını içe aktarın.
+3. `http://localhost/ExFilm/` adresinden kayıt olun.
+4. İlk yöneticiyi phpMyAdmin'in SQL sekmesinden atayın:
+
+   ```sql
+   UPDATE users SET rol = 'admin' WHERE username = 'kullanici_adiniz';
+   ```
+
+Veritabanı bilgileri XAMPP varsayılanıdır. Başka sunucuda `EXFILM_DB_HOST`, `EXFILM_DB_PORT`, `EXFILM_DB_USER`, `EXFILM_DB_PASS` ve `EXFILM_DB_NAME` ortam değişkenleriyle verilir.
+
+Örnek filmlerin afiş ve video dosyaları depoda yoktur, bu yüzden afişleri boş görünür. Büyük video yüklemek için `php.ini` içindeki `upload_max_filesize` ve `post_max_size` değerlerini yükseltin.
+
+## Güvenlik
+
+İlk sürümde bu açıklar vardı, sonradan kapatıldı:
+
+| Sorun | Çözüm |
+| --- | --- |
+| Arama kutusunda SQL injection | Bütün sorgularda prepared statement |
+| Düz metin şifre | `password_hash` / `password_verify`; eski kayıtlar ilk girişte dönüştürülür |
+| Ekleme ve düzenleme işlemlerinde yetki kontrolü yoktu | Rol her işlemde sunucuda, veritabanından okunur |
+| Yüklenen dosyanın adı ve türü denetlenmiyordu | Tür içerikten okunur, dosyaya rastgele ad verilir |
+| Silme bağlantıyla yapılıyordu, formlar korumasızdı | Yalnız POST ve CSRF anahtarı |
+| Film bilgileri bazı sayfalarda kaçışsız yazılıyordu (XSS) | Çıktıda `htmlspecialchars` |
+| Girişten sonra oturum kimliği değişmiyordu | `session_regenerate_id` |
+
+Bilinen eksikler: giriş denemesi sınırı ve şifre sıfırlama yok.
+
+## Dosyalar
+
+- `ortak.php`: oturum, yetki, CSRF ve dosya yükleme denetimi
+- `db.php`: veritabanı bağlantısı
+- `view_movie.php`, `film_izle.php`: film sayfası ve oynatma
+- `film_*_islem.php`, `film_sil.php`: yönetici işlemleri
