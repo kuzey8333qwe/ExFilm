@@ -24,7 +24,7 @@ header h1 {
     color: #fff;
     text-align: left;
     padding-left: 20px; /* Sol taraftan biraz boşluk ekleyebilirsin */
-    font-family: 'Sharp Grotesk SmBold 20 Regular', sans-serif; /* Fontu kullan */
+    font-family: 'Segoe UI', system-ui, sans-serif;
     padding-right: 50px;
 }
 
@@ -32,7 +32,7 @@ header nav ul {
     list-style: none;
     padding: 0;
     text-align: center;
-    font-family: 'Sharp Grotesk SmBold 20 Regular', sans-serif; /* Fontu kullan */
+    font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
 header nav ul li {

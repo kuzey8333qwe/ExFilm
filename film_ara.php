@@ -23,7 +23,6 @@ $result = $stmt->get_result();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Film Arama Sonuçları - Beyaz Perde</title>
-    <link href="https://db.onlinewebfonts.com/c/629ed6829f706958b9bdf4f6300dfca0?family=Sharp+Grotesk+SmBold+20+Regular" rel="stylesheet">
     <style>
         :root {
             --primary-color: #2563eb;
@@ -85,7 +84,7 @@ $result = $stmt->get_result();
         }
         
         .logo {
-            font-family: 'Sharp Grotesk SmBold 20 Regular', sans-serif;
+            font-family: 'Segoe UI', system-ui, sans-serif;
             font-size: 45px;
             color: var(--lighter-text);
             text-decoration: none;

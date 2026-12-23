@@ -58,7 +58,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Giriş Yap - Beyaz Perde</title>
-    <link href="https://db.onlinewebfonts.com/c/629ed6829f706958b9bdf4f6300dfca0?family=Sharp+Grotesk+SmBold+20+Regular" rel="stylesheet">
     <style>
        
         :root {
@@ -118,7 +117,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             text-align: center;
             margin-bottom: 30px;
             color: var(--lighter-text);
-            font-family: 'Sharp Grotesk SmBold 20 Regular', sans-serif;
+            font-family: 'Segoe UI', system-ui, sans-serif;
         }
         
         .login-form .form-group {
