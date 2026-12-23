@@ -4,9 +4,8 @@ require_once 'ortak.php';
 // Kullanıcı rolünü kontrol et
 $rol = rol_getir($conn);
 
-$sql_total_films = "SELECT COUNT(*) AS total FROM filmler";
-$result_total_films = $conn->query($sql_total_films);
-$total_films = $result_total_films->fetch_assoc()['total'];
+// Tür listesi ve film sayıları: yeni tür eklenince süzgeçte kendiliğinden görünür
+$turler = array_column($conn->query("SELECT tur, COUNT(*) AS adet FROM filmler GROUP BY tur ORDER BY tur")->fetch_all(MYSQLI_ASSOC), 'adet', 'tur');
 
 // URL'den tür parametresini alıyoruz
 $selected_tur = alan($_GET, 'tur');  // Varsayılan olarak tüm filmler
@@ -14,7 +13,7 @@ $selected_tur = alan($_GET, 'tur');  // Varsayılan olarak tüm filmler
 // Tür filtresine göre sorgu yazıyoruz
 if ($selected_tur != '') {
     // SQL Injection'a karşı güvenlik için prepared statement kullanıyoruz
-    $sql = "SELECT * FROM filmler WHERE tur = ?";
+    $sql = "SELECT * FROM filmler WHERE tur = ? ORDER BY eklenme_tarihi DESC";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("s", $selected_tur);  // Tür parametresini bağlıyoruz
 } else {
@@ -516,30 +515,20 @@ $result = $stmt->get_result();  // Sorguyu çalıştırıp sonuçları alıyoruz
 
     <div class="container">
         <div class="filter-container">
-            <h2 class="filter-title" onclick="toggleDropdown()"><?php echo $selected_tur ? e($selected_tur) : 'Tüm Filmler'; ?></h2>
+            <h2 class="filter-title" onclick="toggleDropdown()"><?php echo $selected_tur !== '' ? e($selected_tur) : 'Tüm Filmler'; ?></h2>
             <div class="filter-dropdown" id="filterDropdown">
                 <a href="filmler.php" class="filter-btn <?php echo ($selected_tur == '') ? 'active' : ''; ?>">Tüm Filmler</a>
-                <a href="filmler.php?tur=Aksiyon" class="filter-btn <?php echo ($selected_tur == 'Aksiyon') ? 'active' : ''; ?>">Aksiyon</a>
-                <a href="filmler.php?tur=Bilim Kurgu" class="filter-btn <?php echo ($selected_tur == 'Bilim Kurgu') ? 'active' : ''; ?>">Bilim Kurgu</a>
-                <a href="filmler.php?tur=Komedi" class="filter-btn <?php echo ($selected_tur == 'Komedi') ? 'active' : ''; ?>">Komedi</a>
-                <a href="filmler.php?tur=Dram" class="filter-btn <?php echo ($selected_tur == 'Dram') ? 'active' : ''; ?>">Dram</a>
-                <a href="filmler.php?tur=Gerilim" class="filter-btn <?php echo ($selected_tur == 'Gerilim') ? 'active' : ''; ?>">Gerilim</a>
-                <a href="filmler.php?tur=Suç" class="filter-btn <?php echo ($selected_tur == 'Suç') ? 'active' : ''; ?>">Suç</a>
-                <a href="filmler.php?tur=Savaş" class="filter-btn <?php echo ($selected_tur == 'Savaş') ? 'active' : ''; ?>">Savaş</a>
-                <a href="filmler.php?tur=Romantik" class="filter-btn <?php echo ($selected_tur == 'Romantik') ? 'active' : ''; ?>">Romantik</a>
-                <a href="filmler.php?tur=Korku" class="filter-btn <?php echo ($selected_tur == 'Korku') ? 'active' : ''; ?>">Korku</a>
-                <a href="filmler.php?tur=Müzikal" class="filter-btn <?php echo ($selected_tur == 'Müzikal') ? 'active' : ''; ?>">Müzikal</a>
-                <a href="filmler.php?tur=Animasyon" class="filter-btn <?php echo ($selected_tur == 'Animasyon') ? 'active' : ''; ?>">Animasyon</a>
-                <a href="filmler.php?tur=Fantastik" class="filter-btn <?php echo ($selected_tur == 'Fantastik') ? 'active' : ''; ?>">Fantastik</a>
-                <a href="filmler.php?tur=Gizem" class="filter-btn <?php echo ($selected_tur == 'Gizem') ? 'active' : ''; ?>">Gizem</a>
-                <a href="filmler.php?tur=Aile" class="filter-btn <?php echo ($selected_tur == 'Aile') ? 'active' : ''; ?>">Aile</a>
+                <?php foreach ($turler as $tur => $adet): ?>
+                    <a href="filmler.php?tur=<?php echo rawurlencode($tur); ?>" class="filter-btn <?php echo ($selected_tur === (string)$tur) ? 'active' : ''; ?>"><?php echo e($tur); ?></a>
+                <?php endforeach; ?>
             </div>
         </div>
         
         <div class="film-count">
-            Toplam Film Sayısı: <?php echo $total_films; ?>
-            <?php if ($selected_tur): ?>
-                - Seçilen Tür: <?php echo e($selected_tur); ?>
+            <?php if ($selected_tur !== ''): ?>
+                <?php echo e($selected_tur); ?>: <?php echo $result->num_rows; ?> film
+            <?php else: ?>
+                Toplam Film Sayısı: <?php echo array_sum($turler); ?>
             <?php endif; ?>
         </div>
         
