@@ -35,6 +35,7 @@ Veritabanı bilgileri XAMPP varsayılanıdır. Başka sunucuda `EXFILM_DB_HOST`,
 | Film bilgileri bazı sayfalarda kaçışsız yazılıyordu (XSS) | Çıktıda `htmlspecialchars` |
 | Girişten sonra oturum kimliği değişmiyordu | `session_regenerate_id` |
 | Giriş ve kayıt sınırsız denenebiliyordu | Adres başına 15 dakikada 10 yanlış giriş, saatte 10 kayıt |
+| Beklenmeyen hata sunucu bilgisini gösteriyordu | Ayrıntı yalnız sunucu günlüğünde |
 
 Bilinen eksik: şifre sıfırlama yok.
 

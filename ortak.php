@@ -1,6 +1,14 @@
 <?php
 // Bütün sayfaların ortak parçası: oturum, veritabanı, yetki ve form güvenliği.
 
+// Beklenmeyen hatanın ayrıntısı (dosya yolu, sorgu) ziyaretçiye değil sunucu günlüğüne gider.
+ini_set('display_errors', '0');
+set_exception_handler(function (Throwable $hata) {
+    error_log('ExFilm: ' . $hata);
+    http_response_code(500);
+    die("Beklenmeyen bir hata oluştu.");
+});
+
 session_set_cookie_params([
     'httponly' => true,   // JavaScript oturum çerezini okuyamaz
     'samesite' => 'Lax',  // başka siteden gelen POST ile çerez gitmez
@@ -99,11 +107,11 @@ function deneme_sil(mysqli $conn, int $id): void
     $stmt->execute();
 }
 
-// Formdan metin alır; dizi gibi beklenmeyen bir şey gelirse boş metin döner.
+// Formdan metin alır; dizi ya da bozuk UTF-8 gibi beklenmeyen bir şey gelirse boş metin döner.
 function alan(array $kaynak, string $ad): string
 {
     $deger = $kaynak[$ad] ?? '';
-    return is_string($deger) ? trim($deger) : '';
+    return is_string($deger) && mb_check_encoding($deger, 'UTF-8') ? trim($deger) : '';
 }
 
 const AFIS_TURLERI = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
