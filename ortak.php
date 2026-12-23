@@ -117,6 +117,24 @@ function alan(array $kaynak, string $ad): string
 const AFIS_TURLERI = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 const VIDEO_TURLERI = ['video/mp4' => 'mp4'];
 
+// İstek yarıda kalırsa (hatalı ikinci dosya, veritabanı hatası) o ana kadar yüklenenler silinir.
+// Kayıt başarılı olunca sayfa bu listeyi boşaltır.
+$yeniDosyalar = [];
+register_shutdown_function(function () {
+    foreach ($GLOBALS['yeniDosyalar'] as $yol) @unlink(__DIR__ . '/' . $yol);
+});
+
+// Artık hiçbir filmin kullanmadığı afişi ya da videoyu diskten siler.
+function dosya_temizle(mysqli $conn, ?string $yol): void
+{
+    if (!preg_match('~^(afisler|Uploads)/[^/\\\\]+$~', (string)$yol)) return; // yalnız yükleme klasörleri
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM filmler WHERE afis = ? OR video_path = ?");
+    $stmt->bind_param("ss", $yol, $yol);
+    $stmt->execute();
+    $tamYol = __DIR__ . '/' . $yol;
+    if ($stmt->get_result()->fetch_row()[0] == 0 && is_file($tamYol)) unlink($tamYol);
+}
+
 // Yüklenen dosyayı denetler ve yeni adla kaydeder; dosya seçilmediyse '' döner.
 // Tür dosya adından değil içeriğinden okunur, ad ve uzantı bizden gelir: "resim.php" sunucuya yazılamaz.
 function dosya_yukle(string $ad, string $klasor, array $turler, int $enFazlaMb): string
@@ -133,6 +151,7 @@ function dosya_yukle(string $ad, string $klasor, array $turler, int $enFazlaMb):
     if (!is_dir($hedefKlasor)) mkdir($hedefKlasor, 0755, true);
     $yol = $klasor . '/' . bin2hex(random_bytes(16)) . '.' . $turler[$tur];
     if (!move_uploaded_file($dosya['tmp_name'], __DIR__ . '/' . $yol)) die("Dosya kaydedilemedi.");
+    $GLOBALS['yeniDosyalar'][] = $yol;
     return $yol;
 }
 
