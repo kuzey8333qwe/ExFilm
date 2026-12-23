@@ -7,9 +7,10 @@ $rol = rol_getir($conn);
 $query = alan($_GET, 'query');
 
 // Aranan kelime sorgu metnine eklenmez, parametre olarak gönderilir (SQL injection önlemi).
+// Veritabanı "I, İ, i" harflerini eş sayar, "ı"yı saymaz: iki tarafta da i yapılır ki YILDIZ, Yıldız'ı bulsun.
 // % ve _ LIKE'ta "herhangi bir şey" demektir; kullanıcı yazarsa düz karakter sayılsın diye kaçışlanır.
-$aranan = '%' . addcslashes($query, '%_\\') . '%';
-$stmt = $conn->prepare("SELECT * FROM filmler WHERE baslik LIKE ? ORDER BY eklenme_tarihi DESC");
+$aranan = '%' . addcslashes(str_replace('ı', 'i', $query), '%_\\') . '%';
+$stmt = $conn->prepare("SELECT * FROM filmler WHERE REPLACE(baslik, 'ı', 'i') LIKE ? ORDER BY eklenme_tarihi DESC");
 $stmt->bind_param("s", $aranan);
 $stmt->execute();
 $result = $stmt->get_result();
