@@ -1,33 +1,15 @@
 <?php
-include 'db.php'; // Veritabanı bağlantısı
-// Veritabanından toplam film sayısını çekme
-
-session_start(); // Oturum başlatma
+require_once 'ortak.php';
 
 // Kullanıcı rolünü kontrol et
-$rol = 'misafir';
-if (isset($_SESSION['username'])) {
-    $username = $_SESSION['username'];
-    $sql_rol = "SELECT rol FROM users WHERE username = ?";
-    $stmt_rol = $conn->prepare($sql_rol);
-    if ($stmt_rol) {
-        $stmt_rol->bind_param("s", $username);
-        $stmt_rol->execute();
-        $result_rol = $stmt_rol->get_result();
-        if ($result_rol->num_rows > 0) {
-            $user = $result_rol->fetch_assoc();
-            $rol = $user['rol'] ?? 'kullanici';
-        }
-        $stmt_rol->close();
-    }
-}
+$rol = rol_getir($conn);
 
 $sql_total_films = "SELECT COUNT(*) AS total FROM filmler";
 $result_total_films = $conn->query($sql_total_films);
 $total_films = $result_total_films->fetch_assoc()['total'];
 
 // URL'den tür parametresini alıyoruz
-$selected_tur = isset($_GET['tur']) ? $_GET['tur'] : '';  // Varsayılan olarak tüm filmler
+$selected_tur = alan($_GET, 'tur');  // Varsayılan olarak tüm filmler
 
 // Tür filtresine göre sorgu yazıyoruz
 if ($selected_tur != '') {
@@ -43,12 +25,6 @@ if ($selected_tur != '') {
 
 $stmt->execute();
 $result = $stmt->get_result();  // Sorguyu çalıştırıp sonuçları alıyoruz
-
-// Hata mesajını kontrol edelim
-if ($result === false) {
-    echo "Veritabanı sorgusu hatalı: " . $conn->error;
-    exit;
-}
 
 ?>
 
@@ -593,6 +569,7 @@ if ($result === false) {
             <span class="close">×</span>
             <h3>Giriş Yap</h3>
             <form method="POST" action="giris_yap.php">
+                <?php echo csrf_alani(); ?>
                 <label for="username">Kullanıcı Adı:</label>
                 <input type="text" name="username" required>
                 <label for="password">Şifre:</label>
@@ -608,6 +585,7 @@ if ($result === false) {
             <span class="close">×</span>
             <h3>Kayıt Ol</h3>
             <form method="POST" action="kayit_ol.php">
+                <?php echo csrf_alani(); ?>
                 <label for="new_username">Kullanıcı Adı:</label>
                 <input type="text" name="username" required>
                 <label for="new_password">Şifre:</label>

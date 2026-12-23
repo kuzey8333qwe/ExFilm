@@ -1,53 +1,38 @@
 <?php
-session_start();
-include('db.php'); // Veritabanı bağlantısı
+require_once 'ortak.php';
+
+const EN_KISA_SIFRE = 8;
+const EN_UZUN_SIFRE = 72; // bcrypt 72 bayttan sonrasını yok sayar; sessizce kesilmesin
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $username = $_POST['username'];
-    $password = $_POST['password'];
+    post_zorunlu();
+    $username = alan($_POST, 'username');
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
-    // Kullanıcı adı daha önce alınmış mı kontrol ediliyor
-    $query = "SELECT * FROM users WHERE username = ?";
-    $stmt = $conn->prepare($query);
-    $stmt->bind_param("s", $username);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    if ($result->num_rows > 0) {
-        $_SESSION['error_message'] = 'Bu kullanıcı adı zaten alınmış!';
+    if ($username === '' || mb_strlen($username) > 50) {
+        $error_message = 'Kullanıcı adı 1-50 karakter olmalı.';
+    } elseif (mb_strlen($password) < EN_KISA_SIFRE || strlen($password) > EN_UZUN_SIFRE) {
+        $error_message = 'Şifre en az ' . EN_KISA_SIFRE . ' karakter, en çok ' . EN_UZUN_SIFRE . ' bayt olmalı.';
+    } elseif (str_contains($password, "\0")) {
+        $error_message = 'Şifrede geçersiz karakter var.'; // bcrypt boş baytı kabul etmez
     } else {
-        // Düz metin şifreyi veritabanına kaydediyoruz
-        $query = "INSERT INTO users (username, password) VALUES (?, ?)";
-        $stmt = $conn->prepare($query);
-        $stmt->bind_param("ss", $username, $password); // Şifreyi düz metin olarak kaydediyoruz
-        $stmt->execute();
-
-        $_SESSION['success_message'] = 'Kayıt başarılı, giriş yapabilirsiniz!';
-        header('Location: giris_yap.php'); // Kayıt sonrası giriş sayfasına yönlendirme
+        // Şifrenin kendisi değil hash'i saklanır: veritabanı sızsa bile şifre okunamaz.
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        try {
+            $stmt = $conn->prepare("INSERT INTO users (username, password) VALUES (?, ?)");
+            $stmt->bind_param("ss", $username, $hash);
+            $stmt->execute();
+            $_SESSION['success_message'] = 'Kayıt başarılı, giriş yapabilirsiniz!';
+            header('Location: giris_yap.php'); // Kayıt sonrası giriş sayfasına yönlendirme
+            exit;
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() !== 1062) throw $e; // 1062: kullanıcı adı zaten var (UNIQUE)
+            $error_message = 'Bu kullanıcı adı zaten alınmış!';
+        }
     }
 }
-
+$rol = rol_getir($conn);
 ?>
-
-<!-- Form -->
-<form method="POST" action="">
-    <input type="text" name="username" placeholder="Kullanıcı Adı" required>
-    <input type="password" name="password" placeholder="Şifre" required>
-    <button type="submit">Kayıt Ol</button>
-</form>
-
-<?php
-if (isset($_SESSION['error_message'])) {
-    echo "<p style='color:red;'>".$_SESSION['error_message']."</p>";
-    unset($_SESSION['error_message']);
-}
-
-if (isset($_SESSION['success_message'])) {
-    echo "<p style='color:green;'>".$_SESSION['success_message']."</p>";
-    unset($_SESSION['success_message']);
-}
-?>
-
 
 <!DOCTYPE html>
 <html lang="tr">
@@ -425,13 +410,13 @@ if (isset($_SESSION['success_message'])) {
                     <ul>
                         <?php if (isset($_SESSION['username'])): ?>
                             <li><a href="filmler.php">FİLMLER</a></li>
-                            <?php if (isset($_SESSION['rol']) && $_SESSION['rol'] === 'admin'): ?>
+                            <?php if ($rol === 'admin'): ?>
                                 <li><a href="film_ekle.php">EKLE</a></li>
                             <?php endif; ?>
                             <li><a href="cikis.php">ÇIKIŞ YAP</a></li>
                         <?php else: ?>
-                            <li><a href="giris.php">GİRİŞ YAP</a></li>
-                            <li><a href="kayit.php">KAYIT OL</a></li>
+                            <li><a href="giris_yap.php">GİRİŞ YAP</a></li>
+                            <li><a href="kayit_ol.php">KAYIT OL</a></li>
                             <li><a href="filmler.php">FİLMLER</a></li>
                         <?php endif; ?>
                     </ul>
@@ -451,14 +436,11 @@ if (isset($_SESSION['success_message'])) {
             <h2>Kayıt Ol</h2>
             
             <?php if (isset($error_message)): ?>
-                <div class="message error"><?php echo $error_message; ?></div>
+                <div class="message error"><?php echo e($error_message); ?></div>
             <?php endif; ?>
             
-            <?php if (isset($success_message)): ?>
-                <div class="message success"><?php echo $success_message; ?></div>
-            <?php endif; ?>
-            
-            <form method="POST" action="">
+            <form method="POST" action="kayit_ol.php">
+                <?php echo csrf_alani(); ?>
                 <div class="form-group">
                     <label for="username">Kullanıcı Adı</label>
                     <input type="text" id="username" name="username" placeholder="Kullanıcı adınızı girin" required>
@@ -466,14 +448,14 @@ if (isset($_SESSION['success_message'])) {
                 
                 <div class="form-group">
                     <label for="password">Şifre</label>
-                    <input type="password" id="password" name="password" placeholder="Şifrenizi girin" required>
+                    <input type="password" id="password" name="password" placeholder="En az 8 karakter" minlength="8" required>
                 </div>
                 
                 <button type="submit" class="submit-btn">Kayıt Ol</button>
             </form>
             
             <div class="login-link">
-                Zaten bir hesabınız var mı? <a href="giris.php">Giriş yapın</a>
+                Zaten bir hesabınız var mı? <a href="giris_yap.php">Giriş yapın</a>
             </div>
         </div>
     </div>

@@ -1,23 +1,6 @@
 <?php
-session_start();
-require_once 'db.php';
-
-// Admin kontrolü
-if (!isset($_SESSION['username'])) {
-    header("Location: giris_yap.php");
-    exit;
-}
-
-$username = $_SESSION['username'];
-$username = $conn->real_escape_string($username); // Basit SQL kaçış
-$sql = "SELECT rol FROM users WHERE username = '$username'";
-$result = $conn->query($sql);
-$user = $result->fetch_assoc();
-
-if ($user['rol'] !== 'admin') {
-    header("Location: filmler.php?error=Bu işlem için yetkiniz yok.");
-    exit;
-}
+require_once 'ortak.php';
+admin_zorunlu($conn);
 ?>
 
 <!DOCTYPE html>
@@ -434,6 +417,7 @@ if ($user['rol'] !== 'admin') {
             <h2 class="form-title">Yeni Film Ekle</h2>
             
             <form action="film_ekle_islem.php" method="POST" enctype="multipart/form-data">
+                <?php echo csrf_alani(); ?>
                 <div class="form-group">
                     <label for="baslik">Film Başlığı:</label>
                     <input type="text" name="baslik" required>
@@ -461,7 +445,7 @@ if ($user['rol'] !== 'admin') {
 
                 <div class="form-group">
                     <label for="afis">Afiş Yükle:</label>
-                    <input type="file" name="afis" accept="image/*" required>
+                    <input type="file" name="afis" accept="image/jpeg,image/png,image/webp" required>
                 </div>
 
                 <div class="form-group">
@@ -487,6 +471,7 @@ if ($user['rol'] !== 'admin') {
             <span class="close">×</span>
             <h3>Giriş Yap</h3>
             <form method="POST" action="giris_yap.php">
+                <?php echo csrf_alani(); ?>
                 <label for="username">Kullanıcı Adı:</label>
                 <input type="text" name="username" required>
                 <label for="password">Şifre:</label>
@@ -502,6 +487,7 @@ if ($user['rol'] !== 'admin') {
             <span class="close">×</span>
             <h3>Kayıt Ol</h3>
             <form method="POST" action="kayit_ol.php">
+                <?php echo csrf_alani(); ?>
                 <label for="new_username">Kullanıcı Adı:</label>
                 <input type="text" name="username" required>
                 <label for="new_password">Şifre:</label>

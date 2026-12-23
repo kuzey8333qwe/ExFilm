@@ -1,35 +1,17 @@
 <?php
-session_start();
-require_once 'db.php';
+require_once 'ortak.php';
+admin_zorunlu($conn);
 
-// Admin kontrolü
-if (!isset($_SESSION['username'])) {
-    header("Location: giris_yap.php");
-    exit;
-}
-$username = $_SESSION['username'];
-$username = $conn->real_escape_string($username);
-$sql = "SELECT rol FROM users WHERE username = '$username'";
-$result = $conn->query($sql);
-$user = $result->fetch_assoc();
-if ($user['rol'] !== 'admin') {
-    header("Location: filmler.php?error=Bu işlem için yetkiniz yok.");
-    exit;
-}
-
-// Film ID'sini alalım
-$film_id = $_GET['id'] ?? 0;
-
-// Film bilgilerini veritabanından çekmek için SQL sorgusu
-$film_id = (int)$film_id; // SQL Injection için basit sanitizasyon
-$sql = "SELECT * FROM filmler WHERE id = $film_id";
-$result = $conn->query($sql);
-$film = $result->fetch_assoc();
+$film_id = (int)alan($_GET, 'id');
+$stmt = $conn->prepare("SELECT * FROM filmler WHERE id = ?");
+$stmt->bind_param("i", $film_id);
+$stmt->execute();
+$film = $stmt->get_result()->fetch_assoc();
 
 // Film bulunamadıysa hata mesajı gösterilir
 if (!$film) {
-    echo "Film bulunamadı.";
-    exit;
+    http_response_code(404);
+    die("Film bulunamadı.");
 }
 ?>
 
@@ -143,28 +125,29 @@ button:hover {
     <div class="container">
         <h1>Film Düzenle</h1>
         <form action="film_duzenle_islem.php" method="post" enctype="multipart/form-data">
-            <input type="hidden" name="id" value="<?php echo $film['id']; ?>">
+            <?php echo csrf_alani(); ?>
+            <input type="hidden" name="id" value="<?php echo e($film['id']); ?>">
 
             <label for="baslik">Film Başlığı:</label>
-            <input type="text" id="baslik" name="baslik" value="<?php echo $film['baslik']; ?>" required>
+            <input type="text" id="baslik" name="baslik" value="<?php echo e($film['baslik']); ?>" required>
 
             <label for="yonetmen">Yönetmen:</label>
-            <input type="text" id="yonetmen" name="yonetmen" value="<?php echo $film['yonetmen']; ?>" required>
+            <input type="text" id="yonetmen" name="yonetmen" value="<?php echo e($film['yonetmen']); ?>" required>
 
             <label for="yil">Yıl:</label>
-            <input type="text" id="yil" name="yil" value="<?php echo $film['yil']; ?>" required>
+            <input type="text" id="yil" name="yil" value="<?php echo e($film['yil']); ?>" required>
 
             <label for="tur">Film Türü:</label>
-            <input type="text" id="tur" name="tur" value="<?php echo $film['tur']; ?>" required>
+            <input type="text" id="tur" name="tur" value="<?php echo e($film['tur']); ?>" required>
 
             <label for="afis">Afiş Yükle (Opsiyonel):</label>
-            <input type="file" name="afis">
+            <input type="file" name="afis" accept="image/jpeg,image/png,image/webp">
         
             <label for="video">Film Dosyası (Opsiyonel):</label>
             <input type="file" name="video" accept="video/mp4">
 
             <label for="aciklama">Açıklama:</label>
-            <textarea id="aciklama" name="aciklama" rows="4" required><?php echo $film['aciklama']; ?></textarea>
+            <textarea id="aciklama" name="aciklama" rows="4" required><?php echo e($film['aciklama']); ?></textarea>
 
             <button type="submit">Güncelle</button>
         </form>

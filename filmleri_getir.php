@@ -1,13 +1,11 @@
 <?php
-session_start();
+require_once 'ortak.php';
 
-include 'db.php'; // Veritabanı bağlantısı
-
-$tur = isset($_POST['tur']) ? $_POST['tur'] : ''; // Gelen tür parametresi
+$tur = alan($_POST, 'tur'); // Gelen tür parametresi
 
 // Eğer tür parametresi varsa, o türe göre filtrele
 if ($tur !== '') {
-    $sql = "SELECT * FROM filmler WHERE tur LIKE ? ORDER BY yil ASC"; // türü filtrele
+    $sql = "SELECT * FROM filmler WHERE tur = ? ORDER BY yil ASC"; // türü filtrele
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("s", $tur); // türü parametre olarak bağla
 } else {
@@ -24,10 +22,10 @@ if ($result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
         echo "<a href='view_movie.php?id=" . $row['id'] . "'>"; // Tüm film kartını link yapıyoruz
         echo "<div class='film-card'>";
-        echo "<img src='" . $row['afis'] . "' alt='" . $row['baslik'] . "'>";
-        echo "<h3>" . $row['baslik'] . "</h3>";
-        echo "<p>Yönetmen: " . $row['yonetmen'] . "</p>";
-        echo "<p>Yıl: " . $row['yil'] . "</p>";
+        echo "<img src='" . e($row['afis']) . "' alt='" . e($row['baslik']) . "'>";
+        echo "<h3>" . e($row['baslik']) . "</h3>";
+        echo "<p>Yönetmen: " . e($row['yonetmen']) . "</p>";
+        echo "<p>Yıl: " . e($row['yil']) . "</p>";
         echo "</div>";
         echo "</a>"; // Linki burada kapatıyoruz
     }

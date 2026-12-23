@@ -1,46 +1,10 @@
-<?php 
-session_start();
-require_once 'db.php';
-
-// Hata görüntülemeyi aç
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+<?php
+require_once 'ortak.php';
 
 // Yeni eklenen filmleri veritabanından çekelim
-$sql = "SELECT * FROM filmler ORDER BY eklenme_tarihi DESC LIMIT 5";
-$result = $conn->query($sql);
-if (!$result) {
-    die("Sorgu başarısız: " . $conn->error);
-}
+$result = $conn->query("SELECT * FROM filmler ORDER BY eklenme_tarihi DESC LIMIT 5");
 
-// Kullanıcı rolünü kontrol et
-$rol = 'misafir';
-if (isset($_SESSION['username'])) {
-    $username = $_SESSION['username'];
-    $sql = "SELECT rol FROM users WHERE username = ?";
-    $stmt = $conn->prepare($sql);
-    if ($stmt) {
-        $stmt->bind_param("s", $username);
-        $stmt->execute();
-        $result_rol = $stmt->get_result();
-        if ($result_rol->num_rows > 0) {
-            $user = $result_rol->fetch_assoc();
-            $rol = $user['rol'] ?? 'kullanici';
-        }
-        $stmt->close();
-    }
-}
-
-// Kategorileri veritabanından çekelim
-$kategoriler = [];
-$sql_kategori = "SELECT DISTINCT kategori FROM filmler LIMIT 8";
-$result_kategori = $conn->query($sql_kategori);
-if ($result_kategori && $result_kategori->num_rows > 0) {
-    while ($row = $result_kategori->fetch_assoc()) {
-        $kategoriler[] = $row['kategori'];
-    }
-}
+$rol = rol_getir($conn);
 ?>
 
 <!DOCTYPE html>
@@ -620,6 +584,7 @@ if ($result_kategori && $result_kategori->num_rows > 0) {
                 <span class="close">×</span>
                 <h3>Giriş Yap</h3>
                 <form method="POST" action="giris_yap.php">
+                    <?php echo csrf_alani(); ?>
                     <label for="username">Kullanıcı Adı:</label>
                     <input type="text" name="username" required>
                     <label for="password">Şifre:</label>
@@ -635,6 +600,7 @@ if ($result_kategori && $result_kategori->num_rows > 0) {
                 <span class="close">×</span>
                 <h3>Kayıt Ol</h3>
                 <form method="POST" action="kayit_ol.php">
+                    <?php echo csrf_alani(); ?>
                     <label for="new_username">Kullanıcı Adı:</label>
                     <input type="text" name="username" required>
                     <label for="new_password">Şifre:</label>

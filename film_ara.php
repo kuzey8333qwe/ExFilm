@@ -1,30 +1,18 @@
-<?php 
-include 'db.php'; // Veritabanı bağlantısını dahil eder
-session_start();
+<?php
+require_once 'ortak.php';
 
-// Kullanıcı rolünü kontrol et
-$rol = 'misafir';
-if (isset($_SESSION['username'])) {
-    $username = $_SESSION['username'];
-    $sql_rol = "SELECT rol FROM users WHERE username = ?";
-    $stmt = $conn->prepare($sql_rol);
-    $stmt->bind_param("s", $username);
-    $stmt->execute();
-    $result_rol = $stmt->get_result();
-    if ($result_rol->num_rows > 0) {
-        $user = $result_rol->fetch_assoc();
-        $rol = $user['rol'] ?? 'kullanici';
-    }
-    $stmt->close();
-}
+$rol = rol_getir($conn);
 
-// Arama kutusundan gelen değeri alır, yoksa boş string kullanır
-$query = isset($_GET['query']) ? $_GET['query'] : '';
+// Arama kutusundan gelen değer
+$query = alan($_GET, 'query');
 
-// SQL sorgusu: "filmler" tablosunda başlık içinde aranan kelime geçenleri seç
-$sql = "SELECT * FROM filmler WHERE baslik LIKE '%$query%' ORDER BY eklenme_tarihi DESC";
-// Sorguyu çalıştırmak için mysqli kullanılır
-$result = $conn->query($sql); // Sorguyu çalıştır ve sonucu al
+// Aranan kelime sorgu metnine eklenmez, parametre olarak gönderilir (SQL injection önlemi).
+// % ve _ LIKE'ta "herhangi bir şey" demektir; kullanıcı yazarsa düz karakter sayılsın diye kaçışlanır.
+$aranan = '%' . addcslashes($query, '%_\\') . '%';
+$stmt = $conn->prepare("SELECT * FROM filmler WHERE baslik LIKE ? ORDER BY eklenme_tarihi DESC");
+$stmt->bind_param("s", $aranan);
+$stmt->execute();
+$result = $stmt->get_result();
 
 ?>
 

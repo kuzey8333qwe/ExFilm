@@ -1,38 +1,53 @@
 <?php
-include 'db.php';
-
-session_start();
+require_once 'ortak.php';
 
 $errorMessage = ""; // Hata mesajı için değişken
+$bilgi = $_SESSION['success_message'] ?? ''; // kayıt sayfasından gelir, bir kez gösterilir
+unset($_SESSION['success_message']);
 
-// Form verileri POST ile gönderildi mi kontrol et
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['username']) && isset($_POST['password'])) {
-    $inputUsername = $_POST['username'];
-    $inputPassword = $_POST['password'];
+// Doğruysa kullanıcının kaydını, değilse null döndürür.
+function giris_dene(mysqli $conn, string $ad, string $sifre): ?array
+{
+    $stmt = $conn->prepare("SELECT id, username, password FROM users WHERE username = ?");
+    $stmt->bind_param("s", $ad);
+    $stmt->execute();
+    $user = $stmt->get_result()->fetch_assoc();
 
-    // Kullanıcı adı ve şifreyi kontrol et
-    $inputUsername = $conn->real_escape_string($inputUsername); // Basit SQL kaçış
-    $sql = "SELECT * FROM users WHERE username = '$inputUsername'";
-    $result = $conn->query($sql);
-
-    if ($result->num_rows > 0) {
-        $user = $result->fetch_assoc();
-        
-        // Düz metin şifre kontrolü
-        if ($inputPassword == $user['password']) {
-            $_SESSION['username'] = $user['username'];
-            $_SESSION['rol'] = $user['rol']; // Rol bilgisini de session'a ekle
-            header("Location: index.php"); // Ana sayfaya yönlendir
-            exit();
-        } else {
-            $errorMessage = "Yanlış şifre."; // Hatalı şifre mesajı
-        }
-    } else {
-        $errorMessage = "Kullanıcı bulunamadı."; // Hatalı kullanıcı adı mesajı
+    if (!$user) {
+        // Yine de hash hesaplanır: cevap süresinden kullanıcı adının var olup olmadığı anlaşılmasın.
+        password_hash('yok', PASSWORD_DEFAULT);
+        return null;
     }
+
+    $kayit = $user['password'];
+    $eskiKayit = password_get_info($kayit)['algo'] === null; // hash'ten önceki düz metin kayıt
+    $dogru = $eskiKayit ? hash_equals($kayit, $sifre) : password_verify($sifre, $kayit);
+    if (!$dogru) return null;
+
+    // Düz metin kayıt ilk doğru girişte hash'e çevrilir.
+    if (password_needs_rehash($kayit, PASSWORD_DEFAULT)) {
+        $hash = password_hash($sifre, PASSWORD_DEFAULT);
+        $stmt = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
+        $stmt->bind_param("si", $hash, $user['id']);
+        $stmt->execute();
+    }
+    return $user;
 }
 
-$conn->close();
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    post_zorunlu();
+    // Şifre kırpılmaz: baştaki ve sondaki boşluk şifrenin parçası olabilir.
+    $sifre = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $user = giris_dene($conn, alan($_POST, 'username'), $sifre);
+    if ($user) {
+        session_regenerate_id(true); // girişten önceki oturum kimliği geçersiz olur
+        unset($_SESSION['csrf']);
+        $_SESSION['username'] = $user['username'];
+        header("Location: index.php"); // Ana sayfaya yönlendir
+        exit();
+    }
+    $errorMessage = "Kullanıcı adı ya da şifre hatalı."; // hangisi olduğu söylenmez
+}
 ?>
 
 <!DOCTYPE html>
@@ -196,6 +211,7 @@ $conn->close();
             <h1 class="login-title">Giriş Yap</h1>
             
             <form method="POST" action="giris_yap.php" class="login-form">
+                <?php echo csrf_alani(); ?>
                 <div class="form-group">
                     <label for="username">Kullanıcı Adı</label>
                     <input type="text" name="username" required>
@@ -208,8 +224,12 @@ $conn->close();
                 
                 <button type="submit" class="login-btn">Giriş Yap</button>
                 
+                <?php if ($bilgi): ?>
+                    <p><?php echo e($bilgi); ?></p>
+                <?php endif; ?>
+
                 <?php if ($errorMessage): ?>
-                    <p class="error-message"><?php echo $errorMessage; ?></p>
+                    <p class="error-message"><?php echo e($errorMessage); ?></p>
                 <?php endif; ?>
                 
                 <a href="index.php" class="back-link">Ana Sayfaya Dön</a>
