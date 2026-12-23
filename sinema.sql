@@ -36,8 +36,10 @@ CREATE TABLE `filmler` (
   `afis` varchar(255) NOT NULL,
   `eklenme_tarihi` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `aciklama` text,
-  `user_id` int DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  `user_id` int DEFAULT NULL,
+  `imdb` varchar(10) DEFAULT NULL,
+  `video_path` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Tablo döküm verisi `filmler`
@@ -160,17 +162,15 @@ CREATE TABLE `users` (
   `id` int NOT NULL,
   `username` varchar(50) NOT NULL,
   `password` varchar(255) NOT NULL,
+  `rol` varchar(20) NOT NULL DEFAULT 'kullanici',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Tablo döküm verisi `users`
 --
 
-INSERT INTO `users` (`id`, `username`, `password`, `created_at`) VALUES
-(1, 'admin', '$2y$10$7k2knsLjX5ASM140Uz.r4O5z8/XP3uesDedu0KLXNd1u.kuDg0oIK', '2024-10-23 20:28:46'),
-(5, 'serkan', '$2y$10$gVJWJAd.GPPeINlD3s2WuuJ2fWR0iG0JQyNmerCb/NbOfjJUPcYJu', '2024-10-25 17:43:24'),
-(6, 'fred', '$2y$10$wny7WL4typpRaXpI5EoTc.cLxZzXydwnrH68YkxkWrhFUnp2LZR.W', '2025-01-05 18:29:47');
+-- Hazır kullanıcı yok: siteden kayıt olun, sonra ilk yöneticiyi README'deki komutla atayın.
 
 --
 -- Dökümü yapılmış tablolar için indeksler
@@ -204,7 +204,7 @@ ALTER TABLE `filmler`
 -- Tablo için AUTO_INCREMENT değeri `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- Dökümü yapılmış tablolar için kısıtlamalar
