@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     } elseif (str_contains($password, "\0")) {
         $error_message = 'Şifrede geçersiz karakter var.'; // bcrypt boş baytı kabul etmez
     } else {
+        deneme_siniri($conn, 'kayit', 10, 60);
         // Şifrenin kendisi değil hash'i saklanır: veritabanı sızsa bile şifre okunamaz.
         $hash = password_hash($password, PASSWORD_DEFAULT);
         try {

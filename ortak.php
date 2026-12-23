@@ -70,6 +70,35 @@ function post_zorunlu(): void
     }
 }
 
+// Aynı adresten kısa sürede çok deneme yapılmasını engeller (şifre tahmini, toplu kayıt).
+// Önce yazar sonra sayar: aynı anda gelen istekler de sınıra takılır. Kaydın id'sini döndürür.
+function deneme_siniri(mysqli $conn, string $islem, int $enFazla, int $dakika): int
+{
+    $ip = $_SERVER['REMOTE_ADDR'];
+    $conn->query("DELETE FROM denemeler WHERE zaman < NOW() - INTERVAL 1 DAY"); // adresler gereğinden uzun saklanmasın
+    $stmt = $conn->prepare("INSERT INTO denemeler (islem, ip) VALUES (?, ?)");
+    $stmt->bind_param("ss", $islem, $ip);
+    $stmt->execute();
+    $id = (int)$conn->insert_id;
+
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM denemeler WHERE islem = ? AND ip = ? AND zaman > NOW() - INTERVAL ? MINUTE");
+    $stmt->bind_param("ssi", $islem, $ip, $dakika);
+    $stmt->execute();
+    if ($stmt->get_result()->fetch_row()[0] > $enFazla) {
+        deneme_sil($conn, $id); // reddedilen istek bekleme süresini uzatmasın
+        http_response_code(429);
+        die("Çok fazla deneme yapıldı. $dakika dakika sonra tekrar deneyin.");
+    }
+    return $id;
+}
+
+function deneme_sil(mysqli $conn, int $id): void
+{
+    $stmt = $conn->prepare("DELETE FROM denemeler WHERE id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+}
+
 // Formdan metin alır; dizi gibi beklenmeyen bir şey gelirse boş metin döner.
 function alan(array $kaynak, string $ad): string
 {

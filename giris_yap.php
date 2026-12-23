@@ -36,10 +36,12 @@ function giris_dene(mysqli $conn, string $ad, string $sifre): ?array
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     post_zorunlu();
+    $deneme = deneme_siniri($conn, 'giris', 10, 15);
     // Şifre kırpılmaz: baştaki ve sondaki boşluk şifrenin parçası olabilir.
     $sifre = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
     $user = giris_dene($conn, alan($_POST, 'username'), $sifre);
     if ($user) {
+        deneme_sil($conn, $deneme); // yalnız başarısız denemeler sayılır
         session_regenerate_id(true); // girişten önceki oturum kimliği geçersiz olur
         unset($_SESSION['csrf']);
         $_SESSION['username'] = $user['username'];

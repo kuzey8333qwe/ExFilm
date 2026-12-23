@@ -173,6 +173,18 @@ CREATE TABLE `users` (
 -- Hazır kullanıcı yok: siteden kayıt olun, sonra ilk yöneticiyi README'deki komutla atayın.
 
 --
+-- Giriş ve kayıt denemeleri (deneme sınırı için, 1 günden eskiler silinir)
+--
+
+CREATE TABLE `denemeler` (
+  `id` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `islem` varchar(20) NOT NULL,
+  `ip` varchar(45) NOT NULL,
+  `zaman` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY `ara` (`islem`, `ip`, `zaman`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
 -- Dökümü yapılmış tablolar için indeksler
 --
 
