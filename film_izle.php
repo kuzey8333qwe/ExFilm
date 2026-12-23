@@ -18,14 +18,14 @@ $videoPath = $film['video_path'] ?? '';
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title><?= htmlspecialchars($film['baslik']) ?> - İzle</title> <!-- Sayfa başlığına film adı yazılır -->
+    <title><?= e($film['baslik']) ?> - İzle</title> <!-- Sayfa başlığına film adı yazılır -->
     <link rel="stylesheet" href="style.css"> <!-- Stil dosyası eklenir -->
 </head>
 <body>
 
     <!-- Sayfa içeriği -->
     <div class="container" style="color:#fff; text-align:center; margin-top: 30px;">
-        <h1 style="color:#fff;"><?= htmlspecialchars($film['baslik']) ?></h1> <!-- Film başlığı ekrana yazdırılır -->
+        <h1 style="color:#fff;"><?= e($film['baslik']) ?></h1> <!-- Film başlığı ekrana yazdırılır -->
 
         <?php if (!empty($videoPath) && is_file(__DIR__ . '/' . $videoPath)): ?> <!-- Video dosyası varsa ve sunucuda mevcutsa -->
             <video width="720" style="max-width: 100%;" controls> <!-- HTML5 video oynatıcı -->

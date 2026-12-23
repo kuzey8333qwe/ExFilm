@@ -331,7 +331,7 @@ $result = $stmt->get_result();
                 <div class="search-container">
                     <i class="fas fa-search search-icon"></i>
                     <form method="GET" action="film_ara.php">
-                        <input type="text" name="query" placeholder="Film ara..." class="search-input" value="<?php echo htmlspecialchars($query); ?>" required>
+                        <input type="text" name="query" placeholder="Film ara..." class="search-input" value="<?php echo e($query); ?>" required>
                     </form>
                 </div>
             </div>
@@ -339,18 +339,18 @@ $result = $stmt->get_result();
     </div>
 
     <div class="container">
-        <h1 class="section-title">Arama Sonuçları: "<?php echo htmlspecialchars($query); ?>"</h1>
+        <h1 class="section-title">Arama Sonuçları: "<?php echo e($query); ?>"</h1>
         
         <div class="film-list">
             <?php
             if ($result->num_rows > 0) {
                 while($row = $result->fetch_assoc()) {
                     echo "<div class='film-item'>";
-                    echo "<img src='" . htmlspecialchars($row['afis']) . "' alt='" . htmlspecialchars($row['baslik']) . "'>";
+                    echo "<img src='" . e($row['afis']) . "' alt='" . e($row['baslik']) . "'>";
                     echo "<div class='film-info'>";
-                    echo "<h3>" . htmlspecialchars($row['baslik']) . "</h3>";
-                    echo "<p>Yönetmen: " . htmlspecialchars($row['yonetmen']) . "</p>";
-                    echo "<p>Yıl: " . htmlspecialchars($row['yil']) . "</p>";
+                    echo "<h3>" . e($row['baslik']) . "</h3>";
+                    echo "<p>Yönetmen: " . e($row['yonetmen']) . "</p>";
+                    echo "<p>Yıl: " . e($row['yil']) . "</p>";
                     echo "<a href='view_movie.php?id=" . $row['id'] . "'>Detayları Gör</a>";
                     echo "</div></div>";
                 }

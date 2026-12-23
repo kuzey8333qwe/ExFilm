@@ -547,7 +547,7 @@ $rol = rol_getir($conn);
             <p id="welcomeMessage">
                 <?php
                 if (isset($_SESSION['username'])) {
-                    echo "Hoş geldiniz <strong>" . htmlspecialchars($_SESSION['username']) . "</strong>, keyifli seyirler dileriz!";
+                    echo "Hoş geldiniz <strong>" . e($_SESSION['username']) . "</strong>, keyifli seyirler dileriz!";
                 } else {
                     echo "EK ya Hoş Geldiniz. Film Dünyasının Kapıları Sizin için Açık!";
                 }
@@ -562,11 +562,11 @@ $rol = rol_getir($conn);
                 if ($result && $result->num_rows > 0) {
                     while ($row = $result->fetch_assoc()) {
                         echo "<a href='view_movie.php?id=" . $row['id'] . "' class='film-item'>";
-                        echo "<img src='" . htmlspecialchars($row['afis']) . "' alt='" . htmlspecialchars($row['baslik']) . "'>";
+                        echo "<img src='" . e($row['afis']) . "' alt='" . e($row['baslik']) . "'>";
                         echo "<div class='film-info'>";
-                        echo "<h3>" . htmlspecialchars($row['baslik']) . "</h3>";
-                        echo "<p>Yönetmen: " . htmlspecialchars($row['yonetmen']) . "</p>";
-                        echo "<p>Yıl: " . htmlspecialchars($row['yil']) . "</p>";
+                        echo "<h3>" . e($row['baslik']) . "</h3>";
+                        echo "<p>Yönetmen: " . e($row['yonetmen']) . "</p>";
+                        echo "<p>Yıl: " . e($row['yil']) . "</p>";
                         echo "</div></a>";
                     }
                 } else {

@@ -516,7 +516,7 @@ $result = $stmt->get_result();  // Sorguyu çalıştırıp sonuçları alıyoruz
 
     <div class="container">
         <div class="filter-container">
-            <h2 class="filter-title" onclick="toggleDropdown()"><?php echo $selected_tur ? htmlspecialchars($selected_tur) : 'Tüm Filmler'; ?></h2>
+            <h2 class="filter-title" onclick="toggleDropdown()"><?php echo $selected_tur ? e($selected_tur) : 'Tüm Filmler'; ?></h2>
             <div class="filter-dropdown" id="filterDropdown">
                 <a href="filmler.php" class="filter-btn <?php echo ($selected_tur == '') ? 'active' : ''; ?>">Tüm Filmler</a>
                 <a href="filmler.php?tur=Aksiyon" class="filter-btn <?php echo ($selected_tur == 'Aksiyon') ? 'active' : ''; ?>">Aksiyon</a>
@@ -539,7 +539,7 @@ $result = $stmt->get_result();  // Sorguyu çalıştırıp sonuçları alıyoruz
         <div class="film-count">
             Toplam Film Sayısı: <?php echo $total_films; ?>
             <?php if ($selected_tur): ?>
-                - Seçilen Tür: <?php echo htmlspecialchars($selected_tur); ?>
+                - Seçilen Tür: <?php echo e($selected_tur); ?>
             <?php endif; ?>
         </div>
         
@@ -549,11 +549,11 @@ $result = $stmt->get_result();  // Sorguyu çalıştırıp sonuçları alıyoruz
                 while($row = $result->fetch_assoc()) {
                     echo "<a href='view_movie.php?id=" . $row['id'] . "'>";
                     echo "<div class='film-card'>";
-                    echo "<img src='" . htmlspecialchars($row['afis']) . "' alt='" . htmlspecialchars($row['baslik']) . "'>";
+                    echo "<img src='" . e($row['afis']) . "' alt='" . e($row['baslik']) . "'>";
                     echo "<div class='film-info'>";
-                    echo "<h3>" . htmlspecialchars($row['baslik']) . "</h3>";
-                    echo "<p>Yönetmen: " . htmlspecialchars($row['yonetmen']) . "</p>";
-                    echo "<p>Yıl: " . htmlspecialchars($row['yil']) . "</p>";
+                    echo "<h3>" . e($row['baslik']) . "</h3>";
+                    echo "<p>Yönetmen: " . e($row['yonetmen']) . "</p>";
+                    echo "<p>Yıl: " . e($row['yil']) . "</p>";
                     echo "</div></div></a>";
                 }
             } else {
